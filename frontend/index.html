@@ -2,59 +2,482 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8"/>
-    <link rel="icon" type="image/svg+xml" href="/wails.png"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-    <link rel="stylesheet" href="/style.css"/>
-    <title>Wails App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Desk</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, sans-serif;
+            background: #0d0e14;
+            color: #e8e8f0;
+            overflow: hidden;
+        }
+        #wrapper {
+            background: #0d0e14;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(3, calc((100vh - 30px) / 3));
+            gap: 6px;
+            padding: 6px;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* ── Base card ── */
+        .container {
+            width: auto;
+            height: auto;
+            border-radius: 0.85rem;
+            background: #181920;
+            padding: 1.1rem 1.25rem;
+            border: 1px solid #282a36;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+            overflow: hidden;
+        }
+
+        /* ── Clock — white ── */
+        #clock {
+            border-color: #f8f8f220;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 0 18px 2px rgba(248,248,242,0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            font-family: monospace;
+            gap: 0.1rem;
+        }
+        #clock .clock-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 0.3rem 0;
+            border-bottom: 1px solid #f8f8f210;
+        }
+        #clock .clock-row:last-child {
+            border-bottom: none;
+        }
+        #clock .clock-tz {
+            font-size: 0.75rem;
+            color: #f8f8f260;
+            letter-spacing: 0.08em;
+        }
+        #clock .clock-time {
+            font-size: 1.5rem;
+            color: #f8f8f2;
+            letter-spacing: 0.05em;
+        }
+
+        /* ── Month — green ── */
+        #month {
+            border-color: #50fa7b20;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 0 18px 2px rgba(80,250,123,0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            gap: 0.25rem;
+        }
+        #month-days {
+            font-size: 7rem;
+            font-family: monospace;
+            line-height: 1;
+            font-weight: 200;
+            color: #50fa7b;
+        }
+        #month .month-label {
+            font-size: 0.8rem;
+            color: #27a84f;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* ── Tasks — blue ── */
+        #tasks {
+            border-color: #8be9fd20;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 0 18px 2px rgba(139,233,253,0.06);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+        }
+        #tasks-chart img { opacity: 0.9; }
+        #tasks .tasks-summary {
+            font-size: 0.75rem;
+            color: #5bbfd4;
+            letter-spacing: 0.03em;
+        }
+
+        /* ── Weather — red ── */
+        #weather {
+            border-color: #ff555520;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 0 18px 2px rgba(255,85,85,0.06);
+            display: flex;
+            flex-direction: row;
+            justify-content: space-around;
+            align-items: center;
+        }
+        #weather-main {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            gap: 0.4rem;
+        }
+        #weather-main-temp {
+            font-size: 3.2rem;
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            color: #ff5555;
+        }
+        #weather-main-conditions {
+            font-size: 0.8rem;
+            text-align: center;
+            text-transform: uppercase;
+            color: #a83737;
+            letter-spacing: 0.1em;
+        }
+        #weather-aside {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            padding-left: 1.25rem;
+            border-left: 1px solid #ff555530;
+            gap: 0.1rem;
+        }
+        #weather-aside div {
+            padding: 0.35rem 0;
+            font-size: 0.85rem;
+            color: #c47070;
+        }
+        #weather-aside-location {
+            color: #ff5555 !important;
+            font-weight: 600;
+        }
+
+        /* ── Quote — purple ── */
+        #quote {
+            border-color: #bd93f920;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 0 18px 2px rgba(189,147,249,0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+        #quote-text {
+            font-size: 0.95rem;
+            font-style: italic;
+            color: #c9b8e8;
+            line-height: 1.7;
+            border-left: 2px solid #bd93f9;
+            padding-left: 0.75rem;
+        }
+        #quote-name {
+            text-align: right;
+            font-style: italic;
+            color: #7a5fa8;
+            font-size: 0.82rem;
+            letter-spacing: 0.03em;
+        }
+
+        /* ── Article — orange ── */
+        #article {
+            border-color: #ffb86c20;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 0 18px 2px rgba(255,184,108,0.06);
+            display: flex;
+            flex-direction: row;
+            gap: 1rem;
+            align-items: flex-start;
+            padding: 1.1rem 1.25rem;
+        }
+        #article-img img {
+            border-radius: 0.5rem;
+            display: block;
+        }
+        #article-text-wrap {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            gap: 0.5rem;
+            flex: 1;
+        }
+        #article-text-lead {
+            display: block;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #ffb86c;
+        }
+        #article-text-body {
+            display: block;
+            color: #a87a4a;
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+        #article-button {
+            color: #ffb86c;
+            cursor: pointer;
+            font-size: 0.8rem;
+            letter-spacing: 0.02em;
+            transition: opacity 0.15s;
+        }
+        #article-button:hover { opacity: 0.7; }
+
+        /* ── Posts — pink ── */
+        #posts {
+            border-color: #ff79c620;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 0 18px 2px rgba(255,121,198,0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+        }
+        #posts table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        #posts table td {
+            padding: 0.45rem 0.75rem 0.45rem 0;
+            border-bottom: 1px solid #ff79c615;
+            font-size: 0.82rem;
+            line-height: 1.4;
+        }
+        #posts table tr:last-child td { border-bottom: none; }
+        #posts table tr td:nth-child(1) {
+            color: #ff79c6;
+            white-space: nowrap;
+            font-size: 0.72rem;
+            letter-spacing: 0.02em;
+            padding-right: 0.75rem;
+        }
+        #posts table tr td:nth-child(2) {
+            color: #c47098;
+            cursor: pointer;
+            transition: color 0.15s;
+        }
+        #posts table tr td:nth-child(2):hover { color: #ff79c6; }
+
+        /* ── News — yellow ── */
+        #news {
+            border-color: #f1fa8c20;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 0 18px 2px rgba(241,250,140,0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+        }
+        #news div {
+            color: #a8ac62;
+            cursor: pointer;
+            font-size: 0.82rem;
+            line-height: 1.4;
+            padding: 0.2rem 0;
+            transition: color 0.15s;
+        }
+        #news div:hover { color: #f1fa8c; }
+
+        /* ── Disk — slate ── */
+        #disk {
+            border-color: #6272a420;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 0 18px 2px rgba(98,114,164,0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+        #disk div {
+            padding: 0.4rem 0;
+            border-bottom: 1px solid #6272a420;
+            color: #8899cc;
+            display: flex;
+            align-items: baseline;
+        }
+        #disk div:last-child { border-bottom: none; }
+        #disk div span { padding-right: 0.75rem; }
+        #disk div span:first-child {
+            color: #6272a4;
+            min-width: 5.5rem;
+            font-weight: 600;
+        }
+        #disk div span:nth-child(2) {
+            color: #8899cc;
+        }
+        #disk div span:last-child {
+            color: #3d4a6e;
+            margin-left: auto;
+            padding-right: 0;
+        }
+
+        /* ── System — coral ── */
+        #system {
+            border-color: #ff6e6e20;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 0 18px 2px rgba(255,110,110,0.06);
+            display: flex;
+            flex-direction: row;
+            justify-content: space-around;
+            align-items: center;
+        }
+        #system-cpu, #system-memory {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        #system-cpu-text, #system-memory-text {
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #ff6e6e;
+            letter-spacing: 0.05em;
+        }
+
+        /* ── Tar — teal ── */
+        #tar {
+            border-color: #2dd4aa20;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 0 18px 2px rgba(45,212,170,0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+        }
+        #tar div {
+            margin: 0 auto;
+            width: 80%;
+            height: 80%;
+            border: 1.5px dashed #2dd4aa;
+            border-radius: 0.75rem;
+            opacity: 0.5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #tar div img { opacity: 0.4; }
+
+        /* ── Empty ── */
+        #empty {
+            border-color: #282a36;
+            opacity: 0.2;
+        }
+
+        /* ── Transitions on interactive cards ── */
+        #news div, #posts table tr td:nth-child(2), #article-button {
+            cursor: pointer;
+        }
+    </style>
 </head>
 <body>
-<!-- Fixed full-bleed background layer (avoids background-attachment:fixed, which
-     is broken in iOS WKWebView). The image swaps to a portrait crop on mobile. -->
-<div class="bg" aria-hidden="true"></div>
-
-<main class="container">
-    <header class="brand">
-        <a class="brand-mark" data-wml-openURL="https://v3.wails.io" aria-label="Wails website">
-            <img src="/wails.png" class="brand-logo" alt="Wails logo"/>
-        </a>
-        <a class="brand-badge" data-wml-openURL="https://www.typescriptlang.org/" aria-label="TypeScript">
-            <img src="/typescript.svg" alt="TypeScript logo"/>
-        </a>
-    </header>
-
-    <h1 class="title"><span class="title-accent">Wails +</span> <span class="title-name"><span class="title-name-text">TypeScript</span></span></h1>
-    <p class="subtitle">Build beautiful cross-platform apps with Go and TypeScript.</p>
-
-    <div class="greet">
-        <div class="input-box" id="input">
-            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <input aria-label="input" class="input" id="name" type="text" placeholder="Your name" autocomplete="off"/>
-            <button aria-label="greet-btn" id="greet" class="btn">Greet
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </button>
+    <div id="wrapper">
+        <div id="clock" class="container">
+            <div class="clock-row">
+                <span class="clock-tz">IE</span>
+                <span class="clock-time">07:00</span>
+            </div>
+            <div class="clock-row">
+                <span class="clock-tz">SE</span>
+                <span class="clock-time">08:00</span>
+            </div>
+            <div class="clock-row">
+                <span class="clock-tz">IN</span>
+                <span class="clock-time">12:00</span>
+            </div>
+            <div class="clock-row">
+                <span class="clock-tz">CA</span>
+                <span class="clock-time">02:00</span>
+            </div>
         </div>
+        <div id="month" class="container">
+            <div id="month-days">03</div>
+            <div class="month-label">days remaining</div>
+        </div>
+        <div id="tasks" class="container">
+            <div id="tasks-chart">
+                <img src="https://placehold.co/200x200" alt="">
+            </div>
+            <div class="tasks-summary">7 Remaining &bullet; 18 Completed &bullet; 25 Total</div>
+        </div>
+        <div id="weather" class="container">
+            <div id="weather-main">
+                <div id="weather-main-temp">08&deg;C</div>
+                <div id="weather-main-conditions">Clear</div>
+            </div>
+            <div id="weather-aside">
+                <div id="weather-aside-location">Moate</div>
+                <div id="weather-aside-temp">04&deg;C - 12&deg;C</div>
+                <div id="weather-aside-humidity">25% humidity</div>
+            </div>
+        </div>
+        <div id="quote" class="container">
+            <div id="quote-text">
+                Lorem ipsum dolor sit amet consectetur adipisicing elit. Iure cum temporibus dolore pariatur nam! Perspiciatis error ea quis voluptates deserunt?
+            </div>
+            <div id="quote-name">— Lorem, ipsum.</div>
+        </div>
+        <div id="article" class="container">
+            <div id="article-img">
+                <img src="https://placehold.co/100x100" alt="">
+            </div>
+            <div id="article-text-wrap">
+                <div id="article-text-lead">Lorem, ipsum dolor.</div>
+                <div id="article-text-body">
+                    Lorem ipsum dolor sit amet consectetur, adipisicing elit. Dolor eos ut vero, quae, quidem exercitationem fugit dicta eligendi aspernatur cupiditate fuga culpa aperiam rem tempora nobis beatae accusantium saepe quas?
+                </div>
+                <div id="article-button">Read more →</div>
+            </div>
+        </div>
+        <div id="posts" class="container">
+            <table>
+                <tr>
+                    <td>r/goodnews</td>
+                    <td>Lorem, ipsum dolor.</td>
+                </tr>
+                <tr>
+                    <td>r/antiai</td>
+                    <td>Lorem ipsum dolor sit amet.</td>
+                </tr>
+                <tr>
+                    <td>r/worldnews</td>
+                    <td>Lorem, ipsum dolor sit.</td>
+                </tr>
+                <tr>
+                    <td>r/all</td>
+                    <td>Lorem, ipsum.</td>
+                </tr>
+                <tr>
+                    <td>r/popular</td>
+                    <td>Lorem, ipsum dolor, sit amet, consectetur.</td>
+                </tr>
+            </table>
+        </div>
+        <div id="news" class="container">
+            <div>1. Lorem, ipsum dolor.</div>
+            <div>2. Lorem ipsum dolor sit amet.</div>
+            <div>3. Lorem, ipsum dolor sit.</div>
+            <div>4. Lorem, ipsum.</div>
+            <div>5. Lorem, ipsum dolor, sit amet, consectetur.</div>
+        </div>
+        <div id="disk" class="container">
+            <div><span>/</span> <span>215GB</span> <span>57%</span></div>
+            <div><span>~/</span> <span>120GB</span> <span>24%</span></div>
+            <div><span>Desktop</span> <span>14GB</span> <span>5%</span></div>
+            <div><span>Documents</span> <span>7GB</span> <span>2.5%</span></div>
+            <div><span>Downloads</span> <span>3.5GB</span> <span>1.5%</span></div>
+        </div>
+        <div id="system" class="container">
+            <div id="system-cpu">
+                <div id="system-cpu-chart">
+                    <img src="https://placehold.co/100x100" alt="">
+                </div>
+                <div id="system-cpu-text">CPU: 27%</div>
+            </div>
+            <div id="system-memory">
+                <div id="system-memory-chart">
+                    <img src="https://placehold.co/100x100" alt="">
+                </div>
+                <div id="system-memory-text">RAM: 48%</div>
+            </div>
+        </div>
+        <div id="tar" class="container">
+            <div>
+                <img src="https://placehold.co/175x150" alt="">
+            </div>
+        </div>
+        <div id="empty" class="container"></div>
     </div>
-</main>
-
-<hr class="footer-divider"/>
-<footer class="footer">
-    <span class="footer-version"><span id="version">v3</span></span>
-    <span class="footer-time">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        <span id="time">Listening for Time event...</span>
-    </span>
-    <a class="footer-docs" data-wml-openURL="https://v3.wails.io" aria-label="Wails documentation">Docs
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-    </a>
-</footer>
-
-<!-- Toast: shows the greeting returned by the Go backend (overlay, so it never
-     reflows the layout). -->
-<div class="toast" id="toast" role="status" aria-live="polite">
-    <span class="toast-label">From Go</span>
-    <span aria-label="result" class="toast-msg" id="result"></span>
-</div>
-
-<script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/main.js"></script>
 </body>
 </html>
